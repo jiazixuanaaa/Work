@@ -1,0 +1,41 @@
+server:
+  port: 1234
+
+spring:
+  application:
+    name: Boss
+  datasource:
+    url: ${DB_URL:jdbc:mysql://192.168.10.209:2882/boss?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  time-zone: Asia/Shanghai
+  collector:
+    daily-cron: "${COLLECTOR_DAILY_CRON:0 0 8 * * ?}"
+    target-limit: ${COLLECTOR_TARGET_LIMIT:300}
+    headless: ${COLLECTOR_HEADLESS:false}
+    real-enabled: ${COLLECTOR_REAL_ENABLED:false}
+    user-data-dir: ${COLLECTOR_USER_DATA_DIR:}
+    page-timeout-ms: ${COLLECTOR_PAGE_TIMEOUT_MS:30000}
+    boss-external-enabled: ${BOSS_EXTERNAL_COLLECTOR_ENABLED:false}
+    boss-external-command: ${BOSS_EXTERNAL_COLLECTOR_COMMAND:}
+    boss-external-timeout-ms: ${BOSS_EXTERNAL_COLLECTOR_TIMEOUT_MS:120000}
+  llm:
+    protocol: ${LLM_PROTOCOL:OPENAI_COMPATIBLE}
+    base-url: ${LLM_BASE_URL:}
+    api-key: ${LLM_API_KEY:}
+    model: ${LLM_MODEL:gpt-4.1-mini}
+  skill-extraction:
+    fixed-delay-ms: ${SKILL_EXTRACTION_FIXED_DELAY_MS:600000}
+    initial-delay-ms: ${SKILL_EXTRACTION_INITIAL_DELAY_MS:60000}
+    batch-size: ${SKILL_EXTRACTION_BATCH_SIZE:50}
+  skill-statistic:
+    daily-cron: ${SKILL_STATISTIC_DAILY_CRON:0 0 22 * * ?}

@@ -1,0 +1,1875 @@
+openapi: 3.0.3
+info:
+  title: Boss Market Learning API
+  version: 1.0.0
+  description: 招聘市场驱动学习决策系统 V1 正式接口契约。
+servers:
+  - url: http://localhost:1234
+    description: Local Spring Boot server
+tags:
+  - name: Platform
+  - name: Direction
+  - name: SearchCondition
+  - name: CollectionTask
+  - name: Job
+  - name: Skill
+  - name: Dashboard
+  - name: PersonalSkill
+  - name: Learning
+  - name: Settings
+
+paths:
+  /api/platforms:
+    get:
+      tags: [Platform]
+      operationId: listPlatforms
+      summary: 查询招聘平台列表
+      responses:
+        "200":
+          description: 平台列表
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformListResponse"
+
+  /api/settings:
+    get:
+      tags: [Settings]
+      operationId: getSettings
+      summary: 查询运行时系统配置
+      responses:
+        "200":
+          description: 当前运行时配置
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettingsResponseWrapper"
+    put:
+      tags: [Settings]
+      operationId: updateSettings
+      summary: 更新运行时系统配置
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAppSettingsRequest"
+      responses:
+        "200":
+          description: 更新后的运行时配置
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettingsResponseWrapper"
+
+  /api/settings/options:
+    get:
+      tags: [Settings]
+      operationId: getSettingsOptions
+      summary: 查询系统设置可选项
+      responses:
+        "200":
+          description: 系统设置可选项
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SettingsOptionsResponseWrapper"
+
+  /api/settings/llm/test:
+    post:
+      tags: [Settings]
+      operationId: testLlmSettings
+      summary: 测试 LLM 当前配置或页面草稿
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LlmTestRequest"
+      responses:
+        "200":
+          description: LLM 配置测试结果
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmTestResponseWrapper"
+
+  /api/directions:
+    get:
+      tags: [Direction]
+      operationId: listDirections
+      summary: 查询岗位方向列表
+      responses:
+        "200":
+          description: 方向列表
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectionListResponse"
+
+  /api/search-conditions:
+    get:
+      tags: [SearchCondition]
+      operationId: listSearchConditions
+      summary: 查询搜索条件
+      parameters:
+        - $ref: "#/components/parameters/DirectionIdOptional"
+        - name: enabled
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: 搜索条件列表
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchConditionListResponse"
+    post:
+      tags: [SearchCondition]
+      operationId: createSearchCondition
+      summary: 创建搜索条件
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SearchConditionRequest"
+      responses:
+        "200":
+          description: 创建后的搜索条件
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchConditionResponse"
+
+  /api/search-conditions/{id}:
+    put:
+      tags: [SearchCondition]
+      operationId: updateSearchCondition
+      summary: 更新搜索条件
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SearchConditionRequest"
+      responses:
+        "200":
+          description: 更新后的搜索条件
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchConditionResponse"
+
+  /api/collection/tasks:
+    post:
+      tags: [CollectionTask]
+      operationId: createCollectionTask
+      summary: 创建采集任务
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCollectionTaskRequest"
+      responses:
+        "200":
+          description: 创建后的采集任务详情
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionTaskDetailResponse"
+    get:
+      tags: [CollectionTask]
+      operationId: pageCollectionTasks
+      summary: 分页查询采集任务
+      parameters:
+        - $ref: "#/components/parameters/PageNo"
+        - $ref: "#/components/parameters/PageSize"
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/TaskStatus"
+        - $ref: "#/components/parameters/StartDateOptional"
+        - $ref: "#/components/parameters/EndDateOptional"
+      responses:
+        "200":
+          description: 采集任务分页
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionTaskPageResponse"
+
+  /api/collection/tasks/quick-start:
+    post:
+      tags: [CollectionTask]
+      operationId: quickStartCollectionTask
+      summary: 一键创建全范围采集任务
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuickStartCollectionRequest"
+      responses:
+        "200":
+          description: 创建后的采集任务详情
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionTaskDetailResponse"
+
+  /api/collection/tasks/readiness:
+    get:
+      tags: [CollectionTask]
+      operationId: getCollectionReadiness
+      summary: 查询一键采集就绪状态
+      responses:
+        "200":
+          description: 一键采集就绪状态
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionReadinessResponseWrapper"
+
+  /api/collection/tasks/{id}:
+    get:
+      tags: [CollectionTask]
+      operationId: getCollectionTask
+      summary: 查询采集任务详情
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "200":
+          description: 采集任务详情
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionTaskDetailResponse"
+
+  /api/collection/tasks/{id}/resume:
+    post:
+      tags: [CollectionTask]
+      operationId: resumeCollectionTask
+      summary: 人工处理后继续采集任务
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "200":
+          description: 继续后的采集任务详情
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionTaskDetailResponse"
+
+  /api/collection/tasks/{id}/cancel:
+    post:
+      tags: [CollectionTask]
+      operationId: cancelCollectionTask
+      summary: 取消采集任务
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "200":
+          description: 取消后的采集任务详情
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CollectionTaskDetailResponse"
+
+  /api/jobs:
+    get:
+      tags: [Job]
+      operationId: pageJobs
+      summary: 分页查询岗位
+      parameters:
+        - $ref: "#/components/parameters/PageNo"
+        - $ref: "#/components/parameters/PageSize"
+        - $ref: "#/components/parameters/DirectionIdOptional"
+        - $ref: "#/components/parameters/PlatformIdOptional"
+        - name: skillName
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: city
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: "#/components/parameters/StartDateOptional"
+        - $ref: "#/components/parameters/EndDateOptional"
+      responses:
+        "200":
+          description: 岗位分页
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobPageResponse"
+
+  /api/jobs/{id}:
+    get:
+      tags: [Job]
+      operationId: getJob
+      summary: 查询岗位详情
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "200":
+          description: 岗位详情
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobDetailResponse"
+
+  /api/skills/ranking:
+    get:
+      tags: [Skill]
+      operationId: listSkillRanking
+      summary: 查询技能排行榜
+      parameters:
+        - $ref: "#/components/parameters/DirectionIdRequired"
+        - $ref: "#/components/parameters/PlatformIdOptional"
+        - $ref: "#/components/parameters/StartDateRequired"
+        - $ref: "#/components/parameters/EndDateRequired"
+        - name: category
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/SkillCategory"
+      responses:
+        "200":
+          description: 技能排行榜
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkillRankingListResponse"
+
+  /api/skills/trends:
+    get:
+      tags: [Skill]
+      operationId: listSkillTrends
+      summary: 查询技能趋势
+      parameters:
+        - $ref: "#/components/parameters/DirectionIdRequired"
+        - $ref: "#/components/parameters/PlatformIdOptional"
+        - name: skillNames
+          in: query
+          required: true
+          style: form
+          explode: true
+          schema:
+            type: array
+            minItems: 1
+            maxItems: 5
+            items:
+              type: string
+        - $ref: "#/components/parameters/StartDateRequired"
+        - $ref: "#/components/parameters/EndDateRequired"
+      responses:
+        "200":
+          description: 技能趋势
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkillTrendListResponse"
+
+  /api/dashboard/overview:
+    get:
+      tags: [Dashboard]
+      operationId: getDashboardOverview
+      summary: 查询市场总览
+      parameters:
+        - $ref: "#/components/parameters/DirectionIdOptional"
+        - $ref: "#/components/parameters/StartDateRequired"
+        - $ref: "#/components/parameters/EndDateRequired"
+      responses:
+        "200":
+          description: 市场总览
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardOverviewResponse"
+
+  /api/dashboard/platform-comparison:
+    get:
+      tags: [Dashboard]
+      operationId: listPlatformComparison
+      summary: 查询平台对比
+      parameters:
+        - $ref: "#/components/parameters/DirectionIdOptional"
+        - $ref: "#/components/parameters/StartDateRequired"
+        - $ref: "#/components/parameters/EndDateRequired"
+      responses:
+        "200":
+          description: 平台对比
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformComparisonListResponse"
+
+  /api/dashboard/direction-comparison:
+    get:
+      tags: [Dashboard]
+      operationId: listDirectionComparison
+      summary: 查询方向对比
+      parameters:
+        - $ref: "#/components/parameters/StartDateRequired"
+        - $ref: "#/components/parameters/EndDateRequired"
+      responses:
+        "200":
+          description: 方向对比
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectionComparisonListResponse"
+
+  /api/personal-skills:
+    get:
+      tags: [PersonalSkill]
+      operationId: listPersonalSkills
+      summary: 查询个人技能画像
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/SkillCategory"
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 个人技能列表
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalSkillListResponse"
+    post:
+      tags: [PersonalSkill]
+      operationId: createPersonalSkill
+      summary: 创建个人技能
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonalSkillRequest"
+      responses:
+        "200":
+          description: 创建后的个人技能
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalSkillResponse"
+
+  /api/personal-skills/{id}:
+    put:
+      tags: [PersonalSkill]
+      operationId: updatePersonalSkill
+      summary: 更新个人技能
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PersonalSkillRequest"
+      responses:
+        "200":
+          description: 更新后的个人技能
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalSkillResponse"
+    delete:
+      tags: [PersonalSkill]
+      operationId: deletePersonalSkill
+      summary: 删除个人技能
+      parameters:
+        - $ref: "#/components/parameters/IdPath"
+      responses:
+        "200":
+          description: 删除结果
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BooleanResponse"
+
+  /api/learning/recommendations:
+    get:
+      tags: [Learning]
+      operationId: listLearningRecommendations
+      summary: 查询学习推荐
+      parameters:
+        - $ref: "#/components/parameters/DirectionIdRequired"
+        - $ref: "#/components/parameters/StartDateRequired"
+        - $ref: "#/components/parameters/EndDateRequired"
+      responses:
+        "200":
+          description: 学习推荐列表
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningRecommendationListResponse"
+
+  /api/learning/recommendations/generate:
+    post:
+      tags: [Learning]
+      operationId: generateLearningRecommendations
+      summary: 生成学习推荐
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateLearningRecommendationRequest"
+      responses:
+        "200":
+          description: 新生成的学习推荐列表
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningRecommendationListResponse"
+
+  /api/learning/plan:
+    get:
+      tags: [Learning]
+      operationId: listLearningPlan
+      summary: 查询 3 个月学习路线
+      parameters:
+        - $ref: "#/components/parameters/DirectionIdRequired"
+      responses:
+        "200":
+          description: 学习路线
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningPlanListResponse"
+
+components:
+  parameters:
+    IdPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    PageNo:
+      name: pageNo
+      in: query
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    DirectionIdRequired:
+      name: directionId
+      in: query
+      required: true
+      schema:
+        type: integer
+        format: int64
+    DirectionIdOptional:
+      name: directionId
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int64
+    PlatformIdOptional:
+      name: platformId
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int64
+    StartDateRequired:
+      name: startDate
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+    EndDateRequired:
+      name: endDate
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date
+    StartDateOptional:
+      name: startDate
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date
+    EndDateOptional:
+      name: endDate
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date
+
+  schemas:
+    TaskStatus:
+      type: string
+      enum: [PENDING, RUNNING, WAITING_MANUAL, SUCCESS, PARTIAL_SUCCESS, FAILED, CANCELED]
+    TriggerType:
+      type: string
+      enum: [SCHEDULED, MANUAL]
+    FailureType:
+      type: string
+      enum: [LOGIN_REQUIRED, CAPTCHA_REQUIRED, ACCESS_LIMITED, PAGE_STRUCTURE_CHANGED, NETWORK_ERROR, UNKNOWN]
+    CityScope:
+      type: string
+      enum: [NATIONAL, CITY]
+    SkillCategory:
+      type: string
+      enum: [backend, database, middleware, cloud_native, ai, data, frontend, architecture, foundation, soft_skill]
+    LearningItemStatus:
+      type: string
+      enum: [NOT_STARTED, IN_PROGRESS, DONE, SKIPPED]
+    LlmProtocol:
+      type: string
+      enum: [OPENAI_COMPATIBLE, OLLAMA, ANTHROPIC, GEMINI]
+      description: LLM 调用协议；OPENAI_COMPATIBLE 调用 /chat/completions，OLLAMA 调用 /api/chat，ANTHROPIC 调用 /v1/messages，GEMINI 调用 /v1beta/models/{model}:generateContent
+    CollectionMode:
+      type: string
+      enum: [AUTHORIZED_BROWSER, EXTERNAL_WORKER]
+      description: 平台真实采集模式；授权浏览器或本地外部 worker
+
+    BaseResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: SUCCESS
+        message:
+          type: string
+          example: ok
+
+    Platform:
+      type: object
+      required: [id, code, name, baseUrl, enabled, sortOrder]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          example: boss
+        name:
+          type: string
+          example: BOSS直聘
+        baseUrl:
+          type: string
+          example: https://www.zhipin.com
+        enabled:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    Direction:
+      type: object
+      required: [id, code, name, description, enabled, sortOrder]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          example: java_backend
+        name:
+          type: string
+          example: Java后端
+        description:
+          type: string
+        enabled:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    SearchCondition:
+      type: object
+      required: [id, directionId, directionName, keyword, cityScope, cityName, experience, salaryRange, enabled, updatedAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        directionId:
+          type: integer
+          format: int64
+        directionName:
+          type: string
+        keyword:
+          type: string
+        cityScope:
+          $ref: "#/components/schemas/CityScope"
+        cityName:
+          type: string
+        experience:
+          type: string
+        salaryRange:
+          type: string
+        enabled:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+
+    SearchConditionRequest:
+      type: object
+      required: [directionId, keyword, cityScope, enabled]
+      properties:
+        directionId:
+          type: integer
+          format: int64
+        keyword:
+          type: string
+          minLength: 1
+          maxLength: 100
+        cityScope:
+          $ref: "#/components/schemas/CityScope"
+        cityName:
+          type: string
+          maxLength: 64
+        experience:
+          type: string
+          maxLength: 64
+        salaryRange:
+          type: string
+          maxLength: 64
+        enabled:
+          type: boolean
+
+    CreateCollectionTaskRequest:
+      type: object
+      required: [directionIds, platformIds]
+      properties:
+        directionIds:
+          type: array
+          description: 空数组表示全部启用方向。
+          items:
+            type: integer
+            format: int64
+        platformIds:
+          type: array
+          description: 空数组表示全部启用平台。
+          items:
+            type: integer
+            format: int64
+        targetLimit:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 300
+
+    CollectionTaskSummary:
+      type: object
+      required: [id, taskNo, triggerType, taskDate, status, totalFetched, totalSaved, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        taskNo:
+          type: string
+        triggerType:
+          $ref: "#/components/schemas/TriggerType"
+        taskDate:
+          type: string
+          format: date
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        totalFetched:
+          type: integer
+        totalSaved:
+          type: integer
+        failureMessage:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CollectionTaskRun:
+      type: object
+      required: [id, platformId, platformName, directionId, directionName, keyword, status, pageCount, fetchedCount, savedCount, failureType, manualActionHint]
+      properties:
+        id:
+          type: integer
+          format: int64
+        platformId:
+          type: integer
+          format: int64
+        platformName:
+          type: string
+        directionId:
+          type: integer
+          format: int64
+        directionName:
+          type: string
+        searchConditionId:
+          type: integer
+          format: int64
+        keyword:
+          type: string
+        status:
+          $ref: "#/components/schemas/TaskStatus"
+        pageCount:
+          type: integer
+        fetchedCount:
+          type: integer
+        savedCount:
+          type: integer
+        failureType:
+          type: string
+          nullable: true
+        failureMessage:
+          type: string
+          nullable: true
+        manualActionHint:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+          nullable: true
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    CollectionTaskDetail:
+      allOf:
+        - $ref: "#/components/schemas/CollectionTaskSummary"
+        - type: object
+          required: [runs]
+          properties:
+            runs:
+              type: array
+              items:
+                $ref: "#/components/schemas/CollectionTaskRun"
+
+    JobSummary:
+      type: object
+      required: [id, title, companyName, platformId, platformName, directionId, directionName, city, salaryText, experienceRequirement, educationRequirement, detailUrl, lastSeenAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        companyName:
+          type: string
+        platformId:
+          type: integer
+          format: int64
+        platformName:
+          type: string
+        directionId:
+          type: integer
+          format: int64
+        directionName:
+          type: string
+        city:
+          type: string
+        salaryText:
+          type: string
+        salaryMin:
+          type: number
+          format: double
+          nullable: true
+          description: Parsed monthly salary minimum in RMB. Null when salary text cannot be parsed.
+        salaryMax:
+          type: number
+          format: double
+          nullable: true
+          description: Parsed monthly salary maximum in RMB. Null when salary text cannot be parsed.
+        experienceRequirement:
+          type: string
+        educationRequirement:
+          type: string
+        detailUrl:
+          type: string
+        lastSeenAt:
+          type: string
+          format: date-time
+
+    JobSnapshot:
+      type: object
+      required: [id, snapshotDate, rawTitle, rawDescription, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        snapshotDate:
+          type: string
+          format: date
+        rawTitle:
+          type: string
+        rawDescription:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    JobSkill:
+      type: object
+      required: [id, skillName, category, confidence, evidence, source]
+      properties:
+        id:
+          type: integer
+          format: int64
+        skillName:
+          type: string
+        normalizedName:
+          type: string
+        category:
+          $ref: "#/components/schemas/SkillCategory"
+        confidence:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+        evidence:
+          type: string
+        source:
+          type: string
+          example: AI
+
+    JobDetail:
+      allOf:
+        - $ref: "#/components/schemas/JobSummary"
+        - type: object
+          required: [latestSnapshot, skills, snapshots]
+          properties:
+            latestSnapshot:
+              $ref: "#/components/schemas/JobSnapshot"
+            skills:
+              type: array
+              items:
+                $ref: "#/components/schemas/JobSkill"
+            snapshots:
+              type: array
+              items:
+                $ref: "#/components/schemas/JobSnapshot"
+
+    SkillRankingItem:
+      type: object
+      required: [rankNo, skillName, normalizedName, category, jobCount, mentionCount, avgConfidence, trendChangeRate]
+      properties:
+        rankNo:
+          type: integer
+        skillName:
+          type: string
+        normalizedName:
+          type: string
+        category:
+          $ref: "#/components/schemas/SkillCategory"
+        jobCount:
+          type: integer
+        mentionCount:
+          type: integer
+        avgConfidence:
+          type: number
+          format: double
+        avgSalaryMin:
+          type: number
+          format: double
+          nullable: true
+        avgSalaryMax:
+          type: number
+          format: double
+          nullable: true
+        trendChangeRate:
+          type: number
+          format: double
+
+    SkillTrendPoint:
+      type: object
+      required: [statDate, jobCount, mentionCount]
+      properties:
+        statDate:
+          type: string
+          format: date
+        jobCount:
+          type: integer
+        mentionCount:
+          type: integer
+
+    SkillTrendSeries:
+      type: object
+      required: [skillName, normalizedName, category, points]
+      properties:
+        skillName:
+          type: string
+        normalizedName:
+          type: string
+        category:
+          $ref: "#/components/schemas/SkillCategory"
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillTrendPoint"
+
+    DashboardOverview:
+      type: object
+      required: [todayJobCount, todaySnapshotCount, skillCount, highPriorityRecommendationCount, latestTaskStatus, topSkills]
+      properties:
+        todayJobCount:
+          type: integer
+        todaySnapshotCount:
+          type: integer
+        skillCount:
+          type: integer
+        highPriorityRecommendationCount:
+          type: integer
+        latestTaskStatus:
+          $ref: "#/components/schemas/TaskStatus"
+        topSkills:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillRankingItem"
+
+    PlatformComparisonItem:
+      type: object
+      required: [platformId, platformName, jobCount, skillCount, avgSalaryMax]
+      properties:
+        platformId:
+          type: integer
+          format: int64
+        platformName:
+          type: string
+        jobCount:
+          type: integer
+        skillCount:
+          type: integer
+        avgSalaryMax:
+          type: number
+          format: double
+          nullable: true
+
+    DirectionComparisonItem:
+      type: object
+      required: [directionId, directionName, jobCount, skillCount, avgSalaryMax, topSkillNames]
+      properties:
+        directionId:
+          type: integer
+          format: int64
+        directionName:
+          type: string
+        jobCount:
+          type: integer
+        skillCount:
+          type: integer
+        avgSalaryMax:
+          type: number
+          format: double
+          nullable: true
+        topSkillNames:
+          type: array
+          items:
+            type: string
+
+    PersonalSkill:
+      type: object
+      required: [id, skillName, normalizedName, category, currentLevel, targetLevel, priorityEnabled, note, updatedAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        skillId:
+          type: integer
+          format: int64
+          nullable: true
+        skillName:
+          type: string
+        normalizedName:
+          type: string
+        category:
+          $ref: "#/components/schemas/SkillCategory"
+        currentLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        targetLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        priorityEnabled:
+          type: boolean
+        note:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+
+    PersonalSkillRequest:
+      type: object
+      required: [skillName, category, currentLevel, targetLevel, priorityEnabled]
+      properties:
+        skillName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        category:
+          $ref: "#/components/schemas/SkillCategory"
+        currentLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        targetLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        priorityEnabled:
+          type: boolean
+        note:
+          type: string
+          maxLength: 1000
+
+    LearningRecommendation:
+      type: object
+      required: [id, directionId, directionName, skillName, normalizedName, category, statStartDate, statEndDate, priorityScore, marketHeatScore, trendGrowthScore, personalGapScore, salarySignalScore, foundationWeightScore, currentLevel, targetLevel, evidenceSummary, aiExplanation, generatedAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        directionId:
+          type: integer
+          format: int64
+        directionName:
+          type: string
+        skillName:
+          type: string
+        normalizedName:
+          type: string
+        category:
+          $ref: "#/components/schemas/SkillCategory"
+        statStartDate:
+          type: string
+          format: date
+        statEndDate:
+          type: string
+          format: date
+        priorityScore:
+          type: number
+          format: double
+        marketHeatScore:
+          type: number
+          format: double
+        trendGrowthScore:
+          type: number
+          format: double
+        personalGapScore:
+          type: number
+          format: double
+        salarySignalScore:
+          type: number
+          format: double
+        foundationWeightScore:
+          type: number
+          format: double
+        currentLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        targetLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        evidenceSummary:
+          type: string
+        aiExplanation:
+          type: string
+        generatedAt:
+          type: string
+          format: date-time
+
+    GenerateLearningRecommendationRequest:
+      type: object
+      required: [directionId, startDate, endDate]
+      properties:
+        directionId:
+          type: integer
+          format: int64
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+
+    LearningPlanItem:
+      type: object
+      required: [id, directionId, directionName, weekNo, skillName, normalizedName, currentLevel, targetLevel, learningGoal, practiceTask, acceptanceCriteria, status, plannedStartDate, plannedEndDate]
+      properties:
+        id:
+          type: integer
+          format: int64
+        recommendationId:
+          type: integer
+          format: int64
+          nullable: true
+        directionId:
+          type: integer
+          format: int64
+        directionName:
+          type: string
+        weekNo:
+          type: integer
+          minimum: 1
+          maximum: 12
+        skillName:
+          type: string
+        normalizedName:
+          type: string
+        currentLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        targetLevel:
+          type: integer
+          minimum: 0
+          maximum: 5
+        learningGoal:
+          type: string
+        practiceTask:
+          type: string
+        acceptanceCriteria:
+          type: string
+        status:
+          $ref: "#/components/schemas/LearningItemStatus"
+        plannedStartDate:
+          type: string
+          format: date
+        plannedEndDate:
+          type: string
+          format: date
+
+    PageCollectionTaskSummary:
+      type: object
+      required: [records, pageNo, pageSize, total]
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollectionTaskSummary"
+        pageNo:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+          format: int64
+
+    PageJobSummary:
+      type: object
+      required: [records, pageNo, pageSize, total]
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobSummary"
+        pageNo:
+          type: integer
+        pageSize:
+          type: integer
+        total:
+          type: integer
+          format: int64
+
+    PlatformListResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Platform"
+
+    AppSettings:
+      type: object
+      required:
+        - collectorRealEnabled
+        - collectorUserDataDir
+        - collectorHeadless
+        - collectorTargetLimit
+        - collectorPageTimeoutMs
+        - bossExternalCollectorEnabled
+        - bossExternalCollectorCommand
+        - bossExternalCollectorTimeoutMs
+        - llmProtocol
+        - llmBaseUrl
+        - llmModel
+        - llmApiKeyConfigured
+        - dailyCron
+      properties:
+        collectorRealEnabled:
+          type: boolean
+          description: 是否启用真实平台采集
+        collectorUserDataDir:
+          type: string
+          description: 授权浏览器用户数据目录
+        collectorHeadless:
+          type: boolean
+          description: 采集浏览器是否无头运行
+        collectorTargetLimit:
+          type: integer
+          description: 单次采集目标岗位上限
+        collectorPageTimeoutMs:
+          type: integer
+          description: 采集页面超时毫秒
+        bossExternalCollectorEnabled:
+          type: boolean
+          description: 是否启用 BOSS 直聘外部 worker 采集适配器
+        bossExternalCollectorCommand:
+          type: string
+          description: BOSS 外部 worker 本地命令；只用于本机执行，不保存平台账号密码
+        bossExternalCollectorTimeoutMs:
+          type: integer
+          description: BOSS 外部 worker 执行超时毫秒
+        llmProtocol:
+          $ref: "#/components/schemas/LlmProtocol"
+        llmBaseUrl:
+          type: string
+          description: LLM Base URL；OpenAI 兼容协议填写厂商 v1 地址，Ollama 填写本地服务地址
+        llmModel:
+          type: string
+          description: LLM 模型名称
+        llmApiKeyConfigured:
+          type: boolean
+          description: LLM API Key 是否已配置（只读，不回显密钥）
+        dailyCron:
+          type: string
+          description: 每日采集调度 cron（只读，改动需重启）
+    AppSettingsResponseWrapper:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/AppSettings"
+    LlmProviderOption:
+      type: object
+      required: [code, name, protocol, defaultBaseUrl, defaultModel, apiKeyRequired, modelExamples, description]
+      properties:
+        code:
+          type: string
+          description: 前端选项编码
+        name:
+          type: string
+          description: 用户可读名称
+        protocol:
+          $ref: "#/components/schemas/LlmProtocol"
+        defaultBaseUrl:
+          type: string
+          description: 推荐默认 Base URL
+        defaultModel:
+          type: string
+          description: 推荐默认模型
+        apiKeyRequired:
+          type: boolean
+          description: 该协议是否需要 API Key
+        modelExamples:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+    BrowserProfileOption:
+      type: object
+      required: [browserCode, browserName, userDataDir, recommended, setupHint]
+      properties:
+        browserCode:
+          type: string
+          description: 浏览器稳定编码，例如 chrome、edge、chromium
+        browserName:
+          type: string
+          description: 用户可读浏览器名称
+        userDataDir:
+          type: string
+          description: 后端在本机自动检测到的可读浏览器用户数据目录
+        recommended:
+          type: boolean
+          description: 是否为后端推荐的首选目录
+        setupHint:
+          type: string
+          description: 登录平台和释放浏览器目录的操作提示
+    SettingsOptions:
+      type: object
+      required: [llmProviders, browserProfiles, browserProfileDiscoveryMessage, collectionPlatformNames, collectionPlatforms, bossExternalCollectorCommandExamples, bossExternalCollectorOutputContract]
+      properties:
+        llmProviders:
+          type: array
+          items:
+            $ref: "#/components/schemas/LlmProviderOption"
+        browserProfiles:
+          type: array
+          description: 后端在当前机器自动检测到的浏览器用户数据目录；前端普通模式应以下拉选择展示
+          items:
+            $ref: "#/components/schemas/BrowserProfileOption"
+        browserProfileDiscoveryMessage:
+          type: string
+          description: 自动检测结果说明；无结果时引导到高级手动路径配置
+        collectionPlatformNames:
+          type: array
+          items:
+            type: string
+        collectionPlatforms:
+          type: array
+          description: 各招聘平台支持的真实采集模式和用户配置说明
+          items:
+            $ref: "#/components/schemas/CollectionPlatformOption"
+        bossExternalCollectorCommandExamples:
+          type: array
+          description: BOSS 外部 worker 命令示例；前端只展示提示，不自动安装第三方工具
+          items:
+            type: string
+        bossExternalCollectorOutputContract:
+          type: string
+          description: BOSS 外部 worker stdout JSON 输出契约说明
+    CollectionPlatformOption:
+      type: object
+      required: [code, name, supportedModes, recommendedMode, requiresAuthorizedBrowser, externalWorkerAvailable, setupSummary]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        supportedModes:
+          type: array
+          items:
+            $ref: "#/components/schemas/CollectionMode"
+        recommendedMode:
+          $ref: "#/components/schemas/CollectionMode"
+        requiresAuthorizedBrowser:
+          type: boolean
+          description: 推荐模式是否要求授权浏览器用户数据目录
+        externalWorkerAvailable:
+          type: boolean
+          description: 当前后端是否提供该平台的外部 worker 适配入口
+        setupSummary:
+          type: string
+    SettingsOptionsResponseWrapper:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/SettingsOptions"
+    LlmTest:
+      type: object
+      required: [success, message, provider, model, extractedSkillCount]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        provider:
+          type: string
+        model:
+          type: string
+        extractedSkillCount:
+          type: integer
+          minimum: 0
+    LlmTestRequest:
+      type: object
+      description: 可选 LLM 草稿配置；只用于本次测试，不持久化、不修改运行时设置。字段不传时使用当前值
+      properties:
+        llmProtocol:
+          $ref: "#/components/schemas/LlmProtocol"
+        llmBaseUrl:
+          type: string
+          maxLength: 255
+        llmModel:
+          type: string
+          maxLength: 128
+        llmApiKey:
+          type: string
+          maxLength: 1000
+          writeOnly: true
+          description: 新服务地址测试时必须提供；协议和 Base URL 与已保存配置相同时可留空并安全复用已保存 Key
+    LlmTestResponseWrapper:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/LlmTest"
+    UpdateAppSettingsRequest:
+      type: object
+      properties:
+        collectorRealEnabled:
+          type: boolean
+        collectorUserDataDir:
+          type: string
+          maxLength: 500
+        collectorHeadless:
+          type: boolean
+        collectorTargetLimit:
+          type: integer
+          minimum: 1
+          maximum: 1000
+        collectorPageTimeoutMs:
+          type: integer
+          minimum: 1000
+          maximum: 120000
+        bossExternalCollectorEnabled:
+          type: boolean
+          description: 是否启用 BOSS 直聘外部 worker 采集适配器
+        bossExternalCollectorCommand:
+          type: string
+          maxLength: 1000
+          description: BOSS 外部 worker 本地命令；启用后必须配置
+        bossExternalCollectorTimeoutMs:
+          type: integer
+          minimum: 1000
+          maximum: 600000
+          description: BOSS 外部 worker 执行超时毫秒
+        llmProtocol:
+          $ref: "#/components/schemas/LlmProtocol"
+        llmBaseUrl:
+          type: string
+          maxLength: 255
+          format: uri
+          description: 必须是带 http 或 https scheme 的合法绝对地址
+        llmModel:
+          type: string
+          maxLength: 128
+        llmApiKey:
+          type: string
+          maxLength: 1000
+          description: 新的 LLM API Key；留空或不传表示不修改，不会在查询接口回显
+        clearLlmApiKey:
+          type: boolean
+          description: 是否清空已保存的 LLM API Key；为 true 时优先生效
+    QuickStartCollectionRequest:
+      type: object
+      properties:
+        targetLimit:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          description: 单个采集明细最多采集岗位数；不传时使用系统设置默认值
+    CollectionReadiness:
+      type: object
+      required:
+        - canStartTask
+        - canCreateTask
+        - readyForRealCollection
+        - realCollectionEnabled
+        - browserUserDataDirConfigured
+        - browserUserDataDirExists
+        - browserUserDataDirReadable
+        - browserWindowVisible
+        - bossExternalCollectorEnabled
+        - bossExternalCollectorCommandConfigured
+        - bossExternalCollectorCommandAvailable
+        - bossExternalCollectorCommandCheckMessage
+        - browserUserDataDir
+        - enabledPlatformCount
+        - enabledDirectionCount
+        - enabledSearchConditionCount
+        - plannedRunCount
+        - defaultTargetLimit
+        - platformNames
+        - directionNames
+        - platformReadiness
+        - blockingReasons
+        - warnings
+        - nextActions
+      properties:
+        canStartTask:
+          type: boolean
+          description: 全部启用平台是否通过采集器注册与本地配置静态预检并允许创建一键采集任务；不保证登录态、验证码、网络、页面结构或本次执行成功，任务仍可能进入 WAITING_MANUAL 或 FAILED
+        canCreateTask:
+          type: boolean
+          description: 平台、方向和搜索条件是否具备创建高级定向任务的最低条件
+        readyForRealCollection:
+          type: boolean
+          description: 全部启用平台是否通过采集器注册与本地配置静态预检；与 canStartTask 保持一致，不保证本次执行成功
+        realCollectionEnabled:
+          type: boolean
+          description: 授权浏览器采集全局开关；仅启用 BOSS 外部 worker 时可为 false 且 canStartTask 仍为 true
+        browserUserDataDirConfigured:
+          type: boolean
+        browserUserDataDirExists:
+          type: boolean
+        browserUserDataDirReadable:
+          type: boolean
+        browserWindowVisible:
+          type: boolean
+        bossExternalCollectorEnabled:
+          type: boolean
+          description: BOSS 外部 worker 是否启用
+        bossExternalCollectorCommandConfigured:
+          type: boolean
+          description: BOSS 外部 worker 命令是否已配置
+        bossExternalCollectorCommandAvailable:
+          type: boolean
+          description: BOSS 外部 worker 命令入口和本地脚本路径是否通过后端静态检查
+        bossExternalCollectorCommandCheckMessage:
+          type: string
+          description: BOSS 外部 worker 命令静态检查结果说明
+        browserUserDataDir:
+          type: string
+        enabledPlatformCount:
+          type: integer
+        enabledDirectionCount:
+          type: integer
+        enabledSearchConditionCount:
+          type: integer
+        plannedRunCount:
+          type: integer
+        defaultTargetLimit:
+          type: integer
+        platformNames:
+          type: array
+          items:
+            type: string
+        directionNames:
+          type: array
+          items:
+            type: string
+        platformReadiness:
+          type: array
+          description: 每个启用平台独立计算的采集模式和静态配置预检状态
+          items:
+            $ref: "#/components/schemas/PlatformCollectionReadiness"
+        blockingReasons:
+          type: array
+          items:
+            type: string
+        warnings:
+          type: array
+          items:
+            type: string
+        nextActions:
+          type: array
+          items:
+            type: string
+    PlatformCollectionReadiness:
+      type: object
+      required: [platformId, platformCode, platformName, collectionMode, ready, statusMessage, nextAction]
+      properties:
+        platformId:
+          type: integer
+          format: int64
+        platformCode:
+          type: string
+        platformName:
+          type: string
+        collectionMode:
+          $ref: "#/components/schemas/CollectionMode"
+        ready:
+          type: boolean
+          description: 该平台是否通过采集器注册与本地配置静态预检；不保证登录态、验证码、网络、页面结构或本次执行成功
+        statusMessage:
+          type: string
+        nextAction:
+          type: string
+    CollectionReadinessResponseWrapper:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/CollectionReadiness"
+    DirectionListResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/Direction"
+    SearchConditionListResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/SearchCondition"
+    SearchConditionResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/SearchCondition"
+    CollectionTaskDetailResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/CollectionTaskDetail"
+    CollectionTaskPageResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/PageCollectionTaskSummary"
+    JobPageResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/PageJobSummary"
+    JobDetailResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/JobDetail"
+    SkillRankingListResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/SkillRankingItem"
+    SkillTrendListResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/SkillTrendSeries"
+    DashboardOverviewResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/DashboardOverview"
+    PlatformComparisonListResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/PlatformComparisonItem"
+    DirectionComparisonListResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/DirectionComparisonItem"
+    PersonalSkillListResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/PersonalSkill"
+    PersonalSkillResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              $ref: "#/components/schemas/PersonalSkill"
+    LearningRecommendationListResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/LearningRecommendation"
+    LearningPlanListResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: array
+              items:
+                $ref: "#/components/schemas/LearningPlanItem"
+    BooleanResponse:
+      allOf:
+        - $ref: "#/components/schemas/BaseResponse"
+        - type: object
+          required: [data]
+          properties:
+            data:
+              type: boolean
